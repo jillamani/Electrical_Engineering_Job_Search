@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EE Jobs :: NYC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:            #0d1117;
+      --bg-elevated:   #161b22;
+      --bg-hover:      #1c2128;
+      --border:        #30363d;
+      --border-bright: #444c56;
+      --green:         #3fb950;
+      --green-bright:  #56d364;
+      --green-dim:     #238636;
+      --green-glow:    rgba(63,185,80,0.14);
+      --amber:         #d29922;
+      --amber-dim:     #7d5c00;
+      --red:           #f85149;
+      --blue:          #58a6ff;
+      --text:          #c9d1d9;
+      --text-strong:   #e6edf3;
+      --text-muted:    #8b949e;
+      --text-dim:      #6e7681;
+      --shadow:        0 2px 8px rgba(0,0,0,0.4);
+      --shadow-hover:  0 8px 24px rgba(63,185,80,0.12);
+      --mono:          'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans:          'Inter', system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family:var(--sans); background:var(--bg); color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+
+    /* ── HEADER — terminal-prompt aesthetic ─────────────────────────────── */
+    header { background:var(--bg-elevated); border-bottom:1px solid var(--border); padding:2rem 2rem 1.6rem; position:relative; }
+    header::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, var(--green) 20%, var(--green) 80%, transparent); }
+    .header-inner { max-width:1200px; margin:0 auto; }
+    .terminal-line { font-family:var(--mono); font-size:clamp(0.95rem,2vw,1.15rem); color:var(--text-muted); display:flex; align-items:baseline; gap:0.4rem; flex-wrap:wrap; }
+    .prompt-user { color:var(--green); font-weight:600; }
+    .prompt-sep  { color:var(--text-dim); }
+    .prompt-path { color:var(--blue); }
+    .prompt-sigil { color:var(--green-bright); font-weight:700; margin:0 0.15rem 0 0.1rem; }
+    .prompt-cmd  { color:var(--text-strong); font-weight:500; }
+    .prompt-flag { color:var(--amber); }
+    .prompt-str  { color:var(--green-bright); }
+    .cursor { display:inline-block; width:0.55em; height:1.1em; background:var(--green); vertical-align:middle; margin-left:0.2em; animation:blink 1.05s steps(2, start) infinite; }
+    @keyframes blink { to { visibility:hidden; } }
+    header h1 { font-family:var(--sans); font-size:clamp(1.55rem,3.4vw,2.15rem); font-weight:700; letter-spacing:-0.02em; line-height:1.15; margin-top:0.8rem; color:var(--text-strong); }
+    header h1 .accent { color:var(--green); }
+    header p { color:var(--text-muted); font-size:0.88rem; margin-top:0.4rem; font-family:var(--mono); }
+    header p .comment { color:var(--text-dim); }
+
+    /* ── FILTER BAR ─────────────────────────────────────────────────────── */
+    .filter-bar { background:var(--bg-elevated); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+    .filter-inner { max-width:1200px; margin:0 auto; padding:0.75rem 2rem; display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:150px; }
+    .search-wrap svg { position:absolute; left:0.75rem; top:50%; transform:translateY(-50%); color:var(--text-dim); pointer-events:none; }
+    input[type="search"] { width:100%; padding:0.48rem 0.9rem 0.48rem 2.3rem; border:1px solid var(--border); border-radius:6px; font-family:var(--mono); font-size:0.83rem; color:var(--text-strong); background:var(--bg); outline:none; transition:border-color 0.15s, box-shadow 0.15s; }
+    input[type="search"]:focus { border-color:var(--green); box-shadow:0 0 0 3px var(--green-glow); }
+    input[type="search"]::placeholder { color:var(--text-dim); }
+    .filter-group { display:flex; align-items:center; gap:0.35rem; }
+    .filter-label { font-family:var(--mono); font-size:0.68rem; font-weight:500; text-transform:lowercase; letter-spacing:0.02em; color:var(--text-dim); white-space:nowrap; }
+    .filter-label::before { content:'--'; margin-right:0.15rem; color:var(--text-dim); }
+    select { padding:0.45rem 1.8rem 0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; font-family:var(--mono); font-size:0.8rem; color:var(--text); background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236e7681' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 0.5rem center; appearance:none; outline:none; cursor:pointer; transition:border-color 0.15s; }
+    select:focus, select:hover { border-color:var(--green); }
+    .count-display { margin-left:auto; font-family:var(--mono); font-size:0.78rem; color:var(--text-muted); white-space:nowrap; }
+    .count-display strong { color:var(--green); font-weight:600; }
+
+    /* ── MAIN + GRID ────────────────────────────────────────────────────── */
+    main { max-width:1200px; margin:0 auto; padding:1.75rem 2rem; }
+    .job-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:1.1rem; }
+
+    /* ── JOB CARD ──────────────────────────────────────────────────────── */
+    .job-card { background:var(--bg-elevated); border:1px solid var(--border); border-radius:8px; padding:1.15rem 1.2rem 1rem; display:flex; flex-direction:column; gap:0.55rem; box-shadow:var(--shadow); transition:transform 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.2s; position:relative; overflow:hidden; animation:fadeUp 0.32s ease both; }
+    .job-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--type-color,var(--green)); }
+    .job-card:hover { transform:translateY(-2px); border-color:var(--border-bright); box-shadow:var(--shadow-hover); }
+    .job-card.is-applied { opacity:0.55; }
+    .job-card.is-applied:hover { opacity:1; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Card top row — type badge + score chips + remote badge */
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap; }
+    .card-top-left { display:flex; gap:0.32rem; align-items:center; flex-wrap:wrap; }
+    .type-badge { font-family:var(--mono); font-size:0.65rem; font-weight:600; text-transform:lowercase; letter-spacing:0.02em; padding:0.16rem 0.5rem; border-radius:4px; background:var(--type-bg,rgba(63,185,80,0.12)); color:var(--type-color,var(--green)); flex-shrink:0; }
+    .remote-badge { font-family:var(--mono); font-size:0.66rem; font-weight:400; padding:0.16rem 0.5rem; border-radius:4px; border:1px solid var(--border); color:var(--text-muted); background:var(--bg); flex-shrink:0; }
+
+    /* Score chips (monospace, code-comment aesthetic) */
+    .score-badge { font-family:var(--mono); font-size:0.66rem; font-weight:600; padding:0.16rem 0.5rem; border-radius:4px; flex-shrink:0; }
+    /* Qualification — green tones (matches theme) */
+    .qual-high { background:rgba(63,185,80,0.15); color:var(--green-bright); border:1px solid rgba(63,185,80,0.3); }
+    .qual-mid  { background:rgba(88,166,255,0.13); color:var(--blue); border:1px solid rgba(88,166,255,0.3); }
+    .qual-low  { background:rgba(210,153,34,0.13); color:var(--amber); border:1px solid rgba(210,153,34,0.3); }
+    .qual-poor { background:rgba(139,148,158,0.1); color:var(--text-muted); border:1px solid var(--border); }
+    /* Interest — amber tones */
+    .int-high  { background:rgba(210,153,34,0.18); color:#f0b429; border:1px solid rgba(210,153,34,0.4); }
+    .int-mid   { background:rgba(210,153,34,0.1); color:var(--amber); border:1px solid rgba(210,153,34,0.25); }
+    .int-low   { background:rgba(248,81,73,0.1); color:#f2726a; border:1px solid rgba(248,81,73,0.25); }
+    .int-poor  { background:rgba(139,148,158,0.1); color:var(--text-muted); border:1px solid var(--border); }
+
+    /* Card body */
+    .job-title { font-family:var(--sans); font-size:1rem; font-weight:600; line-height:1.35; color:var(--text-strong); }
+    .job-org   { font-family:var(--mono); font-size:0.82rem; color:var(--green); font-weight:500; }
+    .job-location { font-family:var(--mono); font-size:0.76rem; color:var(--text-muted); display:flex; align-items:center; gap:0.35rem; }
+
+    /* Area tier dot */
+    .tier-dot { display:inline-block; width:7px; height:7px; border-radius:50%; flex-shrink:0; vertical-align:middle; box-shadow:0 0 6px currentColor; }
+    .tier-1 { background:var(--green-bright); color:var(--green-bright); }
+    .tier-2 { background:var(--green); color:var(--green); }
+    .tier-3 { background:var(--amber); color:var(--amber); }
+    .tier-4 { background:var(--red); color:var(--red); }
+    .tier-0 { background:var(--text-dim); color:var(--text-dim); box-shadow:none; }
+
+    /* AI summary — styled like a code comment block */
+    .ai-summary { font-family:var(--sans); font-size:0.79rem; color:var(--text-muted); line-height:1.55; padding:0.45rem 0.65rem; background:rgba(63,185,80,0.04); border-left:2px solid var(--green-dim); border-radius:0 4px 4px 0; }
+    .ai-summary::before { content:'// '; color:var(--green-dim); font-family:var(--mono); font-weight:600; }
+
+    /* Tags */
+    .tags { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.05rem; }
+    .tag  { font-family:var(--mono); font-size:0.68rem; padding:0.14rem 0.5rem; background:rgba(63,185,80,0.08); color:var(--green); border:1px solid rgba(63,185,80,0.2); border-radius:3px; }
+
+    /* Card footer */
+    .card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:0.75rem; border-top:1px solid var(--border); gap:0.45rem; }
+    .footer-left  { display:flex; align-items:center; gap:0.45rem; flex:1; min-width:0; }
+    .footer-right { display:flex; align-items:center; gap:0.38rem; flex-shrink:0; }
+
+    /* Status select — subtle background tinting by state */
+    .status-select { font-family:var(--mono); font-size:0.72rem; font-weight:500; padding:0.28rem 1.5rem 0.28rem 0.55rem; border-radius:5px; border:1px solid var(--border); background-color:var(--bg); color:var(--text); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236e7681' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 0.4rem center; appearance:none; cursor:pointer; outline:none; max-width:130px; transition:border-color 0.15s; }
+    .status-select:hover { border-color:var(--border-bright); }
+    .status-select[data-status="new"]          { border-color:rgba(88,166,255,0.4); color:var(--blue); }
+    .status-select[data-status="applied"]      { border-color:rgba(63,185,80,0.4); color:var(--green); }
+    .status-select[data-status="phone_screen"] { border-color:rgba(210,153,34,0.4); color:var(--amber); }
+    .status-select[data-status="interview"]    { border-color:rgba(163,113,247,0.5); color:#a371f7; }
+    .status-select[data-status="offer"]        { border-color:var(--green-bright); color:var(--green-bright); background-color:rgba(63,185,80,0.08); }
+    .status-select[data-status="rejected"]     { border-color:rgba(248,81,73,0.4); color:var(--red); }
+    .status-select[data-status="archived"]     { border-color:var(--border); color:var(--text-dim); }
+
+    /* Apply button */
+    .apply-btn { display:inline-flex; align-items:center; gap:0.32rem; padding:0.4rem 0.85rem; background:var(--green-dim); color:var(--text-strong); border-radius:5px; text-decoration:none; font-family:var(--mono); font-size:0.75rem; font-weight:600; transition:background 0.15s, transform 0.15s; white-space:nowrap; border:1px solid var(--green); }
+    .apply-btn:hover { background:var(--green); transform:translateY(-1px); }
+
+    /* Applied section divider */
+    .applied-divider { grid-column:1/-1; display:flex; align-items:center; gap:1rem; padding:1.6rem 0 0.4rem; color:var(--text-dim); font-family:var(--mono); font-size:0.7rem; font-weight:500; text-transform:lowercase; letter-spacing:0.04em; }
+    .applied-divider::before, .applied-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* Empty state */
+    .empty-state { grid-column:1/-1; text-align:center; padding:4rem 2rem; color:var(--text-muted); font-family:var(--mono); }
+    .empty-state h3 { font-family:var(--sans); font-size:1.25rem; color:var(--text-strong); margin-bottom:0.5rem; }
+    .empty-state code { font-size:0.83rem; background:var(--bg-elevated); color:var(--green); padding:0.15rem 0.4rem; border-radius:4px; border:1px solid var(--border); }
+
+    /* Footer */
+    footer { max-width:1200px; margin:0 auto; padding:1.4rem 2rem 2rem; text-align:center; font-family:var(--mono); font-size:0.75rem; color:var(--text-dim); border-top:1px solid var(--border); }
+    footer a { color:var(--green); text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
+
+    /* Responsive */
+    @media (max-width:700px) {
+      header { padding:1.5rem 1rem 1.2rem; }
+      .filter-inner { gap:0.4rem; padding:0.6rem 1rem; }
+      .count-display { width:100%; text-align:right; }
+      main { padding:1rem; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .job-card { animation:none; }
+      .cursor { animation:none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="terminal-line">
+      <span class="prompt-user">eric</span><span class="prompt-sep">@</span><span class="prompt-path">nyc-metro</span><span class="prompt-sigil">$</span>
+      <span class="prompt-cmd">jobs</span>
+      <span class="prompt-flag">--field</span> <span class="prompt-str">"ee"</span>
+      <span class="prompt-flag">--loc</span> <span class="prompt-str">"nyc"</span>
+      <span class="prompt-flag">--level</span> <span class="prompt-str">"early-career"</span><span class="cursor"></span>
+    </div>
+    <h1>EE Jobs <span class="accent">::</span> NYC</h1>
+    <p><span class="comment"># </span>early-career electrical &amp; computer engineering &mdash; nyc metro area</p>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search" placeholder="grep title or organization…" aria-label="Search jobs">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">type</span>
+      <select id="filter-type" aria-label="Job type"><option value="all">all</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">field</span>
+      <select id="filter-tag" aria-label="Field"><option value="all">all</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">mode</span>
+      <select id="filter-remote" aria-label="Work mode">
+        <option value="all">any</option>
+        <option value="Remote">remote</option>
+        <option value="Hybrid">hybrid</option>
+        <option value="On-site">on-site</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">commute</span>
+      <select id="filter-tier" aria-label="Commute tier">
+        <option value="0">any</option>
+        <option value="1">tier 1 only</option>
+        <option value="12">tier 1–2</option>
+        <option value="123">tier 1–3</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">interest</span>
+      <select id="filter-interest" aria-label="Minimum interest score">
+        <option value="0">any</option>
+        <option value="6">≥6</option>
+        <option value="7">≥7</option>
+        <option value="8">≥8</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">status</span>
+      <select id="filter-status" aria-label="Application status">
+        <option value="all">all</option>
+        <option value="new">new</option>
+        <option value="applied">applied</option>
+        <option value="phone_screen">phone screen</option>
+        <option value="interview">interview</option>
+        <option value="offer">offer</option>
+        <option value="rejected">rejected</option>
+        <option value="archived">archived</option>
+      </select>
+    </div>
+    <span class="count-display"><strong id="count">0</strong> positions</span>
+  </div>
+</div>
+
+<main>
+  <div class="job-grid" id="job-grid">
+    <div class="empty-state"><h3>Loading positions…</h3></div>
+  </div>
+</main>
+
+<footer>
+  <p><span id="last-run-msg">// updated monthly via GitHub Actions</span> · <a href="https://github.com/YOUR_USERNAME/YOUR_REPO">github</a> · status saves locally</p>
+</footer>
+
+<script>
+  // ── Type color palette (dark theme) ─────────────────────────────────────
+  const TYPE_COLORS = {
+    'postdoc':    {color:'#58a6ff',bg:'rgba(88,166,255,0.13)'},
+    'faculty':    {color:'#a371f7',bg:'rgba(163,113,247,0.13)'},
+    'full-time':  {color:'#3fb950',bg:'rgba(63,185,80,0.13)'},
+    'internship': {color:'#39c5cf',bg:'rgba(57,197,207,0.13)'},
+    'contract':   {color:'#d29922',bg:'rgba(210,153,34,0.13)'},
+    'other':      {color:'#8b949e',bg:'rgba(139,148,158,0.13)'},
+  };
+
+  const STATUS_LABELS = {
+    new:'new', applied:'applied', phone_screen:'phone screen',
+    interview:'interview', offer:'offer ✓', rejected:'rejected', archived:'archived',
+  };
+
+  // ── NYC-metro area tiers (mirrors applicant_profile.py AREA_TIERS) ──────
+  const AREA_TIERS = [
+    [1, [
+      'lyndhurst','rutherford','east rutherford','secaucus',
+      'kearny','harrison','north bergen','west new york',
+      'jersey city','hoboken','newark','belleville',
+      'north arlington','nutley','clifton',
+      'manhattan','new york, ny','new york city','midtown',
+      'downtown manhattan','wall street','financial district',
+      'yonkers',
+    ]],
+    [2, [
+      'brooklyn','long island city','astoria','queens','bronx',
+      'white plains','tarrytown','elmsford','hawthorne','mount vernon',
+      'new rochelle','greenburgh','yorktown heights',
+      'paterson','wayne','hackensack','englewood','teaneck',
+      'morristown','parsippany','florham park','madison, nj',
+      'murray hill','basking ridge','new providence','warren, nj',
+      'berkeley heights','summit, nj','chatham','livingston',
+      'short hills','millburn','east hanover','roseland',
+    ]],
+    [3, [
+      'staten island',
+      'nassau','bethpage','melville','hauppauge','farmingdale',
+      'westbury','garden city','great neck','hicksville',
+      'syosset','plainview','mineola','hempstead',
+      'stamford','norwalk','greenwich','wilton','danbury',
+      'shelton','trumbull','westport',
+      'princeton','somerset','piscataway','edison','new brunswick',
+      'bridgewater','somerville, nj','raritan',
+      'peekskill','mount kisco','ossining','briarcliff',
+    ]],
+  ];
+  const METRO_STATE_TOKENS = [' NY',', NY',' NJ',', NJ',' CT',', CT',
+                              'NEW YORK','NEW JERSEY','CONNECTICUT'];
+
+  function getAreaTier(location) {
+    if (!location) return 0;
+    const loc = location.toUpperCase();
+    if (loc.includes('REMOTE') || loc.includes('ANYWHERE') || loc.includes('WORK FROM HOME')) return 0;
+    for (const c of ['CANADA','UNITED KINGDOM','GERMANY','FRANCE','NETHERLANDS','AUSTRALIA','INDIA','CHINA','IRELAND']) {
+      if (loc.includes(c)) return 4;
+    }
+    for (const [tier, tokens] of AREA_TIERS) {
+      for (const tok of tokens) {
+        if (loc.includes(tok.toUpperCase())) return tier;
+      }
+    }
+    if (METRO_STATE_TOKENS.some(t => loc.includes(t))) return 3;
+    return 4;
+  }
+
+  function tierDotHTML(location, storedTier) {
+    const tier = (storedTier !== undefined && storedTier > 0) ? storedTier : getAreaTier(location);
+    const cls  = ['tier-0','tier-1','tier-2','tier-3','tier-4'][tier] || 'tier-0';
+    const tip  = ['Unknown / remote','Tier 1 — Short commute','Tier 2 — Reasonable commute',
+                  'Tier 3 — Outer metro','Tier 4 — Outside metro'][tier] || '';
+    return `<span class="tier-dot ${cls}" title="${tip}"></span>`;
+  }
+
+  // ── App state ──────────────────────────────────────────────────────────
+  let allJobs = [];
+  let filters = {type:'all', tag:'all', remote:'all', status:'all', tier:'0', minInterest:0, search:''};
+
+  // ── Status persistence ─────────────────────────────────────────────────
+  const sk = id => `ee_status_${id}`;
+  function getStatus(id) { return localStorage.getItem(sk(id)) || 'new'; }
+  function isApplied(status) {
+    return ['applied','phone_screen','interview','offer','rejected','archived'].includes(status);
+  }
+  function saveStatus(sel) {
+    const id = sel.dataset.jobId, s = sel.value;
+    localStorage.setItem(sk(id), s);
+    sel.dataset.status = s;
+    const card = sel.closest('.job-card');
+    if (card) card.classList.toggle('is-applied', isApplied(s));
+    if (filters.status !== 'all') renderJobs();
+  }
+
+  // ── Load & boot ────────────────────────────────────────────────────────
+  async function loadJobs() {
+    try {
+      const res = await fetch('jobs.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allJobs = await res.json();
+      populateFilters();
+      renderJobs();
+    } catch (err) {
+      document.getElementById('job-grid').innerHTML =
+        '<div class="empty-state"><h3>Could not load jobs.json</h3>' +
+        '<p>Test locally: <code>python -m http.server</code></p></div>';
+    }
+  }
+
+  async function loadMeta() {
+    try {
+      const res = await fetch('meta.json');
+      if (!res.ok) return;
+      const m = await res.json();
+      const d = new Date(m.last_run + 'T12:00:00');
+      const ds = d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+      document.getElementById('last-run-msg').textContent = m.new_count > 0
+        ? `// last run ${ds} — ${m.new_count} new position${m.new_count===1?'':'s'}`
+        : `// last run ${ds} — no new jobs`;
+    } catch {}
+  }
+
+  // ── Populate dropdowns ─────────────────────────────────────────────────
+  function populateFilters() {
+    const types = [...new Set(allJobs.map(j=>j.type))].sort();
+    const tags  = [...new Set(allJobs.flatMap(j=>j.tags||[]))].sort();
+    const te = document.getElementById('filter-type');
+    types.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;te.appendChild(o);});
+    const ge = document.getElementById('filter-tag');
+    tags.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;ge.appendChild(o);});
+  }
+
+  // ── Filter ─────────────────────────────────────────────────────────────
+  function getFiltered() {
+    return allJobs.filter(j => {
+      if (filters.type   !== 'all' && j.type !== filters.type)               return false;
+      if (filters.remote !== 'all' && j.remote !== filters.remote)           return false;
+      if (filters.tag    !== 'all' && !(j.tags||[]).includes(filters.tag))   return false;
+      if (filters.status !== 'all' && getStatus(j.id) !== filters.status)    return false;
+      if (filters.minInterest > 0) {
+        const iScore = j.interest_score || 0;
+        if (iScore < filters.minInterest) return false;
+      }
+      if (filters.tier !== '0') {
+        const t = j.location_tier !== undefined ? j.location_tier : getAreaTier(j.location||'');
+        const maxTier = filters.tier === '1' ? 1 : filters.tier === '12' ? 2 : 3;
+        if (t === 0) { /* remote/unknown — always show */ }
+        else if (t > maxTier) return false;
+      }
+      if (filters.search) {
+        const q = filters.search.toLowerCase();
+        const hay = [j.title,j.organization,j.location,...(j.tags||[])].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  // ── Sort: interest DESC → qual DESC → applied to bottom ────────────────
+  function getSorted(jobs) {
+    return [...jobs].sort((a, b) => {
+      const aApplied = isApplied(getStatus(a.id));
+      const bApplied = isApplied(getStatus(b.id));
+      if (aApplied !== bApplied) return aApplied ? 1 : -1;
+      const ai = a.interest_score || 0;
+      const bi = b.interest_score || 0;
+      if (bi !== ai) return bi - ai;
+      const aq = a.qualification_score || 0;
+      const bq = b.qualification_score || 0;
+      return bq - aq;
+    });
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  function renderJobs() {
+    const sorted  = getSorted(getFiltered());
+    const active  = sorted.filter(j => !isApplied(getStatus(j.id)));
+    const applied = sorted.filter(j =>  isApplied(getStatus(j.id)));
+    document.getElementById('count').textContent = sorted.length;
+
+    const grid = document.getElementById('job-grid');
+    if (!sorted.length) {
+      grid.innerHTML = '<div class="empty-state"><h3>No positions found</h3><p>Try loosening your filters.</p></div>';
+      return;
+    }
+
+    let html = active.map((j,i) => cardHTML(j,i,false)).join('');
+    if (applied.length) {
+      html += `<div class="applied-divider"><span>// applied / in progress (${applied.length})</span></div>`;
+      html += applied.map((j,i) => cardHTML(j,i,true)).join('');
+    }
+    grid.innerHTML = html;
+  }
+
+  // ── Card HTML ──────────────────────────────────────────────────────────
+  function scoreBadgeQual(score) {
+    if (!score) return '';
+    const cls = score>=8?'qual-high':score>=6?'qual-mid':score>=4?'qual-low':'qual-poor';
+    return `<span class="score-badge ${cls}" title="Qualification fit">Q${score}</span>`;
+  }
+  function scoreBadgeInt(score, rationale) {
+    if (!score) return '';
+    const cls = score>=8?'int-high':score>=6?'int-mid':score>=4?'int-low':'int-poor';
+    return `<span class="score-badge ${cls}" title="${esc(rationale||'')}">★${score}</span>`;
+  }
+  function statusSelectHTML(id) {
+    const cur = getStatus(id);
+    const opts = Object.entries(STATUS_LABELS).map(([v,l])=>
+      `<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
+    return `<select class="status-select" data-status="${cur}" data-job-id="${esc(id)}"
+      onchange="saveStatus(this)" aria-label="Application status">${opts}</select>`;
+  }
+
+  function cardHTML(j, i, dimmed) {
+    const pal   = TYPE_COLORS[j.type] || TYPE_COLORS['other'];
+    const delay = (Math.min(i,8)*0.04).toFixed(2);
+    const tags  = (j.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+    const qScore = j.qualification_score || 0;
+    const iScore = j.interest_score      || 0;
+    const tier   = j.location_tier !== undefined ? j.location_tier : getAreaTier(j.location||'');
+
+    return `
+      <article class="job-card${dimmed?' is-applied':''}"
+        style="--type-color:${pal.color};--type-bg:${pal.bg};animation-delay:${delay}s"
+        aria-label="${esc(j.title)} at ${esc(j.organization)}">
+        <div class="card-top">
+          <div class="card-top-left">
+            <span class="type-badge">${esc(j.type)}</span>
+            ${scoreBadgeQual(qScore)}
+            ${scoreBadgeInt(iScore, j.interest_rationale)}
+          </div>
+          <span class="remote-badge">${esc(j.remote)}</span>
+        </div>
+        <div class="job-title">${esc(j.title)}</div>
+        <div class="job-org">${esc(j.organization)}</div>
+        <div class="job-location">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          ${esc(j.location)}
+          ${tierDotHTML(j.location, tier)}
+        </div>
+        ${j.ai_summary?`<div class="ai-summary">${esc(j.ai_summary)}</div>`:''}
+        ${tags?`<div class="tags">${tags}</div>`:''}
+        <div class="card-footer">
+          <div class="footer-left">${statusSelectHTML(j.id)}</div>
+          <div class="footer-right">
+            <a href="${esc(j.link)}" target="_blank" rel="noopener noreferrer" class="apply-btn">
+              apply
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+  function esc(s='') {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // ── Wire up filters ────────────────────────────────────────────────────
+  document.getElementById('filter-type').addEventListener('change',    e=>{filters.type=e.target.value; renderJobs();});
+  document.getElementById('filter-tag').addEventListener('change',     e=>{filters.tag=e.target.value; renderJobs();});
+  document.getElementById('filter-remote').addEventListener('change',  e=>{filters.remote=e.target.value; renderJobs();});
+  document.getElementById('filter-status').addEventListener('change',  e=>{filters.status=e.target.value; renderJobs();});
+  document.getElementById('filter-tier').addEventListener('change',    e=>{filters.tier=e.target.value; renderJobs();});
+  document.getElementById('filter-interest').addEventListener('change',e=>{filters.minInterest=Number(e.target.value); renderJobs();});
+  document.getElementById('search').addEventListener('input',          e=>{filters.search=e.target.value.trim(); renderJobs();});
+
+  loadJobs();
+  loadMeta();
+</script>
+</body>
+</html>

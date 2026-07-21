@@ -1,0 +1,43 @@
+name: Monthly Job Search
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'   # First day of every month at 9:00 AM UTC
+  workflow_dispatch:        # Manual trigger — go to Actions tab → Monthly Job Search → Run workflow
+
+permissions:
+  contents: write           # Required to commit the updated jobs.json back to the repo
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 anthropic
+
+      - name: Run job search
+        env:
+          USAJOBS_API_KEY:   ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL:     ${{ secrets.USAJOBS_EMAIL }}
+          ADZUNA_APP_ID:     ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY:    ${{ secrets.ADZUNA_APP_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python search.py
+
+      - name: Commit updated jobs.json
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jobs.json meta.json
+          # Only commit if files actually changed
+          git diff --cached --quiet || git commit -m "⚡ Monthly job update — $(date -u +%Y-%m-%d)"
+          git push
