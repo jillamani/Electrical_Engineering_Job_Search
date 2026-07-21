@@ -1,7 +1,7 @@
 # EE Jobs :: NYC
 
 Monthly automated job search for early-career EE roles in the NYC metro area.
-Forked from Jillian's plant science job board, retuned for Eric Wenner.
+Forked from JAM's plant science job board, retuned for Electrical Engineering.
 
 ## What it does
 
@@ -9,7 +9,7 @@ Every month (1st of the month, 9 UTC), GitHub Actions runs `search.py`, which:
 
 1. Hits USAJOBS + Adzuna APIs with EE-focused search terms, filtered to a
    50-mile radius of Manhattan.
-2. Pulls jobs from selected Greenhouse boards.
+2. Pulls jobs from selected boards.
 3. Scrapes a handful of NYC-area careers pages (IBM Research, ConEd, Regeneron,
    Northrop Grumman, L3Harris, Nokia Bell Labs).
 4. Filters out senior/staff/principal titles, sales-engineer roles, and other
